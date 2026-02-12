@@ -1,0 +1,19 @@
+{
+  "name": "order-fulfillment",
+  "description": "E-commerce order processing and fulfillment workflow",
+  "diagram_type": "plantuml",
+  "category": "workflows",
+  "variables": {
+    "include_inventory": {
+      "type": "boolean",
+      "description": "Include inventory check step",
+      "default": true
+    },
+    "payment_provider": {
+      "type": "string",
+      "description": "Payment processing provider",
+      "default": "Stripe"
+    }
+  },
+  "template": "@startuml\nactor Customer\nparticipant \"Web Store\" as Store\nparticipant \"Order Service\" as Orders\nparticipant \"Payment ({{ payment_provider }})\" as Payment\n{% if include_inventory %}\nparticipant \"Inventory Service\" as Inventory\n{% endif %}\nparticipant \"Fulfillment\" as Fulfill\nparticipant \"Notification\" as Notify\n\nCustomer -> Store: Place order\nStore -> Orders: Create order\nOrders -> Orders: Validate order\n{% if include_inventory %}\nOrders -> Inventory: Check stock\nInventory --> Orders: Stock available\n{% endif %}\nOrders -> Payment: Charge customer\nalt Payment successful\n    Payment --> Orders: Payment confirmed\n    Orders -> Orders: Update status: PAID\n    Orders -> Notify: Send confirmation email\n    Notify --> Customer: Order confirmation\n    Orders -> Fulfill: Ship order\n    Fulfill -> Fulfill: Pick & pack\n    Fulfill -> Notify: Send tracking info\n    Notify --> Customer: Shipping notification\n    Fulfill --> Orders: Mark delivered\nelse Payment failed\n    Payment --> Orders: Payment declined\n    Orders -> Notify: Send failure notice\n    Notify --> Customer: Payment failed\n{% if include_inventory %}\n    Orders -> Inventory: Release reserved stock\n{% endif %}\nend\n@enduml"
+}

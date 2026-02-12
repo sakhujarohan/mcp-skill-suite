@@ -1,0 +1,12 @@
+[User]
+*id
+username
+email
+
+[Post]
+*id
++author_id
+title
+content
+
+User 1--* Post

@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shared-common"
+version = "1.0.0"
+description = "Shared common utilities for MCP Skill Suite"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]

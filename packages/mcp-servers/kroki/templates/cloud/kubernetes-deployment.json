@@ -1,0 +1,24 @@
+{
+  "name": "kubernetes-deployment",
+  "description": "Kubernetes deployment architecture with ingress, services, and persistent storage",
+  "diagram_type": "c4plantuml",
+  "category": "cloud",
+  "variables": {
+    "app_name": {
+      "type": "string",
+      "description": "Application name",
+      "default": "myapp"
+    },
+    "replicas": {
+      "type": "integer",
+      "description": "Number of pod replicas",
+      "default": 3
+    },
+    "include_hpa": {
+      "type": "boolean",
+      "description": "Include Horizontal Pod Autoscaler",
+      "default": true
+    }
+  },
+  "template": "@startuml\n!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml\n\nPerson(user, \"User\", \"End user\")\n\nSystem_Boundary(k8s, \"Kubernetes Cluster\") {\n    Container(ingress, \"Ingress Controller\", \"Nginx\", \"TLS & routing\")\n\n    System_Boundary(ns, \"{{ app_name }} namespace\") {\n        Container(svc, \"Service\", \"ClusterIP\", \"Load balancing\")\n        Container(pod1, \"Pod 1\", \"{{ app_name }}\", \"Application\")\n        Container(pod2, \"Pod 2\", \"{{ app_name }}\", \"Application\")\n        Container(pod3, \"Pod 3\", \"{{ app_name }}\", \"Application\")\n{% if include_hpa %}\n        Container(hpa, \"HPA\", \"Autoscaler\", \"Scale {{ replicas }}-10 pods\")\n{% endif %}\n        Container(cm, \"ConfigMap\", \"Config\", \"Environment config\")\n        Container(secret, \"Secret\", \"Sensitive\", \"Credentials\")\n    }\n\n    ContainerDb(pv, \"PersistentVolume\", \"Storage\", \"Persistent data\")\n    ContainerDb(db, \"StatefulSet DB\", \"PostgreSQL\", \"Database\")\n}\n\nRel(user, ingress, \"HTTPS\")\nRel(ingress, svc, \"Routes\")\nRel(svc, pod1, \"TCP\")\nRel(svc, pod2, \"TCP\")\nRel(svc, pod3, \"TCP\")\nRel(pod1, db, \"SQL\")\nRel(pod2, db, \"SQL\")\nRel(pod3, db, \"SQL\")\nRel(db, pv, \"Mounts\")\nRel(cm, pod1, \"Env vars\")\nRel(secret, pod1, \"Secrets\")\n{% if include_hpa %}\nRel(hpa, svc, \"Scales\")\n{% endif %}\n\n@enduml"
+}

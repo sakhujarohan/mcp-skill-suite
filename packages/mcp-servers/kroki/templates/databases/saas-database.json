@@ -1,0 +1,14 @@
+{
+  "name": "saas-database",
+  "description": "Multi-tenant SaaS database with organizations, users, and subscriptions",
+  "diagram_type": "erd",
+  "category": "databases",
+  "variables": {
+    "include_billing": {
+      "type": "boolean",
+      "description": "Include billing details",
+      "default": true
+    }
+  },
+  "template": "[Organization]\n*id\nname\nslug\ncreated_at\n\n[User]\n*id\nusername\nemail\npassword_hash\ncreated_at\n\n[Membership]\n*id\n+organization_id\n+user_id\nrole\ncreated_at\n\n[Subscription]\n*id\n+organization_id\nplan\nstatus\nstart_date\nend_date\n{% if include_billing %}\n\n[Invoice]\n*id\n+subscription_id\namount\nstatus\nissued_at\npaid_at\n{% endif %}\n\nOrganization 1--* Membership\nUser 1--* Membership\nOrganization 1--* Subscription\n{% if include_billing %}\nSubscription 1--* Invoice\n{% endif %}"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "microservices-basic",
+  "description": "Basic microservices architecture with API gateway and services",
+  "diagram_type": "c4plantuml",
+  "category": "architecture",
+  "variables": {
+    "services": {
+      "type": "array",
+      "description": "List of service names",
+      "default": ["auth", "users", "products", "orders"]
+    },
+    "database": {
+      "type": "string",
+      "description": "Database type",
+      "default": "PostgreSQL"
+    },
+    "message_queue": {
+      "type": "string",
+      "description": "Message queue system",
+      "default": "RabbitMQ"
+    }
+  },
+  "template": "@startuml\n!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml\n\nPerson(user, \"User\", \"Application user\")\n\nContainer(web, \"Web Application\", \"React\", \"User interface\")\nContainer(api, \"API Gateway\", \"Node.js\", \"Entry point\")\n{% for service in services %}\nContainer({{ service }}, \"{{ service|title }} Service\", \"Python/FastAPI\", \"Handles {{ service }}\")\n{% endfor %}\n\nContainerDb(db, \"Database\", \"{{ database }}\", \"Stores data\")\nContainer(queue, \"Message Queue\", \"{{ message_queue }}\", \"Async messaging\")\n\nRel(user, web, \"Uses\", \"HTTPS\")\nRel(web, api, \"Calls\", \"REST/HTTPS\")\n{% for service in services %}\nRel(api, {{ service }}, \"Routes to\", \"HTTP\")\nRel({{ service }}, db, \"Reads/Writes\", \"SQL\")\nRel({{ service }}, queue, \"Publishes\", \"AMQP\")\n{% endfor %}\n\n@enduml"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "aws-web-app",
+  "description": "AWS web application architecture with ALB, ECS, RDS, and supporting services",
+  "diagram_type": "c4plantuml",
+  "category": "cloud",
+  "variables": {
+    "compute": {
+      "type": "string",
+      "description": "Compute service (ECS or EKS)",
+      "default": "ECS Fargate"
+    },
+    "database": {
+      "type": "string",
+      "description": "Database engine",
+      "default": "Aurora PostgreSQL"
+    },
+    "include_monitoring": {
+      "type": "boolean",
+      "description": "Include monitoring stack",
+      "default": true
+    }
+  },
+  "template": "@startuml\n!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml\n\nPerson(user, \"User\", \"End user\")\n\nSystem_Boundary(aws, \"AWS\") {\n    Container(cf, \"CloudFront\", \"CDN\", \"Static content & caching\")\n    Container(alb, \"ALB\", \"Load Balancer\", \"HTTPS termination\")\n    Container(app, \"Application\", \"{{ compute }}\", \"Backend services\")\n    ContainerDb(db, \"Database\", \"{{ database }}\", \"Primary data store\")\n    Container(cache, \"ElastiCache\", \"Redis\", \"Session & data cache\")\n    Container(s3, \"S3\", \"Object Storage\", \"Static assets & uploads\")\n    Container(sqs, \"SQS\", \"Queue\", \"Async job processing\")\n    Container(worker, \"Worker\", \"{{ compute }}\", \"Background tasks\")\n{% if include_monitoring %}\n    Container(cw, \"CloudWatch\", \"Monitoring\", \"Logs & metrics\")\n{% endif %}\n}\n\nRel(user, cf, \"HTTPS\")\nRel(cf, alb, \"Forwards\")\nRel(cf, s3, \"Static assets\")\nRel(alb, app, \"Routes\")\nRel(app, db, \"SQL\")\nRel(app, cache, \"TCP\")\nRel(app, s3, \"S3 API\")\nRel(app, sqs, \"Enqueues\")\nRel(sqs, worker, \"Triggers\")\nRel(worker, db, \"SQL\")\n{% if include_monitoring %}\nRel(app, cw, \"Logs\")\nRel(worker, cw, \"Logs\")\n{% endif %}\n\n@enduml"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "design-pattern-factory",
+  "description": "Factory Method design pattern class diagram with abstract creator and products",
+  "diagram_type": "plantuml",
+  "category": "patterns",
+  "variables": {
+    "product_name": {
+      "type": "string",
+      "description": "Base product interface name",
+      "default": "Notification"
+    },
+    "variants": {
+      "type": "array",
+      "description": "Product variant names",
+      "default": ["Email", "SMS", "Push"]
+    }
+  },
+  "template": "@startuml\nskinparam classAttributeIconSize 0\n\ninterface {{ product_name }} {\n    + send(recipient: str, message: str): bool\n    + validate(): bool\n}\n\nabstract class {{ product_name }}Creator {\n    + {abstract} create_{{ product_name | lower }}(): {{ product_name }}\n    + notify(recipient: str, message: str): bool\n}\n\n{% for variant in variants %}\nclass {{ variant }}{{ product_name }} implements {{ product_name }} {\n    + send(recipient: str, message: str): bool\n    + validate(): bool\n}\n\nclass {{ variant }}{{ product_name }}Creator extends {{ product_name }}Creator {\n    + create_{{ product_name | lower }}(): {{ product_name }}\n}\n\n{{ variant }}{{ product_name }}Creator ..> {{ variant }}{{ product_name }} : creates\n{% endfor %}\n\nnote right of {{ product_name }}Creator::notify\n    product = self.create_{{ product_name | lower }}()\n    if product.validate():\n        return product.send(recipient, message)\nend note\n\n@enduml"
+}

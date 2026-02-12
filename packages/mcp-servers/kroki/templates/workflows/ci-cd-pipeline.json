@@ -1,0 +1,24 @@
+{
+  "name": "ci-cd-pipeline",
+  "description": "CI/CD pipeline workflow with build, test, and deploy stages",
+  "diagram_type": "plantuml",
+  "category": "workflows",
+  "variables": {
+    "ci_tool": {
+      "type": "string",
+      "description": "CI/CD platform",
+      "default": "GitHub Actions"
+    },
+    "deploy_target": {
+      "type": "string",
+      "description": "Deployment target",
+      "default": "Kubernetes"
+    },
+    "include_staging": {
+      "type": "boolean",
+      "description": "Include staging environment",
+      "default": true
+    }
+  },
+  "template": "@startuml\nactor Developer\nparticipant \"Git Repository\" as Git\nparticipant \"{{ ci_tool }}\" as CI\nparticipant \"Test Runner\" as Test\nparticipant \"Container Registry\" as Registry\n{% if include_staging %}\nparticipant \"Staging ({{ deploy_target }})\" as Staging\n{% endif %}\nparticipant \"Production ({{ deploy_target }})\" as Prod\n\nDeveloper -> Git: Push commit\nGit -> CI: Trigger pipeline\n\n== Build Stage ==\nCI -> CI: Install dependencies\nCI -> CI: Lint & format check\nCI -> CI: Build application\n\n== Test Stage ==\nCI -> Test: Run unit tests\nTest --> CI: Test results\nCI -> Test: Run integration tests\nTest --> CI: Test results\nalt Tests pass\n    CI -> CI: Build Docker image\n    CI -> Registry: Push image\n{% if include_staging %}\n\n    == Deploy to Staging ==\n    CI -> Staging: Deploy\n    Staging -> Staging: Health check\n    Staging --> CI: Healthy\n    CI -> Test: Run smoke tests\n    Test --> CI: Smoke tests pass\n{% endif %}\n\n    == Deploy to Production ==\n    CI -> Prod: Rolling deploy\n    Prod -> Prod: Health check\n    Prod --> CI: Healthy\n    CI --> Developer: Deploy successful\nelse Tests fail\n    CI --> Developer: Pipeline failed\\n(test results attached)\nend\n@enduml"
+}

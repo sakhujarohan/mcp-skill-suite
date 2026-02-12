@@ -1,0 +1,19 @@
+{
+  "name": "user-authentication",
+  "description": "User authentication flow sequence diagram with login, token generation, and error handling",
+  "diagram_type": "plantuml",
+  "category": "workflows",
+  "variables": {
+    "auth_type": {
+      "type": "string",
+      "description": "Authentication token type",
+      "default": "JWT"
+    },
+    "include_refresh": {
+      "type": "boolean",
+      "description": "Include refresh token flow",
+      "default": true
+    }
+  },
+  "template": "@startuml\nactor User\nparticipant \"Web App\" as Web\nparticipant \"Auth Service\" as Auth\ndatabase \"Database\" as DB\n\nUser -> Web: Enter credentials\nWeb -> Auth: POST /login\\n(username, password)\nAuth -> DB: Query user\nDB --> Auth: User data\nAuth -> Auth: Validate password\nalt Valid credentials\n    Auth -> Auth: Generate {{ auth_type }} token\n{% if include_refresh %}\n    Auth -> Auth: Generate refresh token\n    Auth --> Web: 200 OK\\n{{ auth_type }} + refresh token\n{% else %}\n    Auth --> Web: 200 OK\\n{{ auth_type }} token\n{% endif %}\n    Web --> User: Redirect to dashboard\nelse Invalid credentials\n    Auth --> Web: 401 Unauthorized\n    Web --> User: Show error message\nend\n{% if include_refresh %}\n\n== Token Refresh ==\n\nWeb -> Auth: POST /refresh\\n(refresh_token)\nAuth -> Auth: Validate refresh token\nalt Valid refresh token\n    Auth -> Auth: Generate new {{ auth_type }} token\n    Auth --> Web: 200 OK\\nnew {{ auth_type }} token\nelse Expired refresh token\n    Auth --> Web: 401 Unauthorized\n    Web --> User: Redirect to login\nend\n{% endif %}\n@enduml"
+}

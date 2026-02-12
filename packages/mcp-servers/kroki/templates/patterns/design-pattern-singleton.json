@@ -1,0 +1,19 @@
+{
+  "name": "design-pattern-singleton",
+  "description": "Singleton design pattern class diagram showing thread-safe lazy initialization",
+  "diagram_type": "plantuml",
+  "category": "patterns",
+  "variables": {
+    "class_name": {
+      "type": "string",
+      "description": "Name of the singleton class",
+      "default": "DatabaseConnection"
+    },
+    "thread_safe": {
+      "type": "boolean",
+      "description": "Include thread-safety with lock",
+      "default": true
+    }
+  },
+  "template": "@startuml\nskinparam classAttributeIconSize 0\n\nclass {{ class_name }} {\n    - {static} _instance: {{ class_name }}\n{% if thread_safe %}\n    - {static} _lock: Lock\n{% endif %}\n    - _connection: Connection\n    --\n    - __init__()\n    + {static} get_instance(): {{ class_name }}\n    + connect(): void\n    + disconnect(): void\n    + execute(query: str): Result\n}\n\nclass Client {\n    + do_work(): void\n}\n\nnote right of {{ class_name }}::get_instance\n{% if thread_safe %}\n    with cls._lock:\n        if cls._instance is None:\n            cls._instance = cls()\n    return cls._instance\n{% else %}\n    if cls._instance is None:\n        cls._instance = cls()\n    return cls._instance\n{% endif %}\nend note\n\nClient ..> {{ class_name }} : uses\n{{ class_name }} --> {{ class_name }} : _instance\n\nnote bottom of Client\n    # Usage:\n    db = {{ class_name }}.get_instance()\n    db.execute(\"SELECT ...\")\nend note\n@enduml"
+}

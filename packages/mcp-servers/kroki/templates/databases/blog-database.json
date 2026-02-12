@@ -1,0 +1,24 @@
+{
+  "name": "blog-database",
+  "description": "Blog platform database with users, posts, comments, and tags",
+  "diagram_type": "erd",
+  "category": "databases",
+  "variables": {
+    "include_comments": {
+      "type": "boolean",
+      "description": "Include comments functionality",
+      "default": true
+    },
+    "include_tags": {
+      "type": "boolean",
+      "description": "Include tags/categories",
+      "default": true
+    },
+    "include_media": {
+      "type": "boolean",
+      "description": "Include media attachments",
+      "default": false
+    }
+  },
+  "template": "[User]\n*id\nusername\nemail\npassword_hash\nbio\ncreated_at\n\n[Post]\n*id\n+author_id\ntitle\ncontent\nslug\npublished_at\ncreated_at\nupdated_at\n{% if include_comments %}\n\n[Comment]\n*id\n+post_id\n+author_id\ncontent\ncreated_at\n{% endif %}\n{% if include_tags %}\n\n[Tag]\n*id\nname\nslug\n\n[PostTag]\n*id\n+post_id\n+tag_id\n{% endif %}\n{% if include_media %}\n\n[Media]\n*id\n+post_id\nfilename\nurl\ntype\ncreated_at\n{% endif %}\n\nUser 1--* Post\n{% if include_comments %}\nPost 1--* Comment\nUser 1--* Comment\n{% endif %}\n{% if include_tags %}\nPost 1--* PostTag\nTag 1--* PostTag\n{% endif %}\n{% if include_media %}\nPost 1--* Media\n{% endif %}"
+}

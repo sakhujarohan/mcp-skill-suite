@@ -1,0 +1,19 @@
+{
+  "name": "serverless-aws",
+  "description": "AWS serverless architecture with Lambda, API Gateway, and DynamoDB",
+  "diagram_type": "c4plantuml",
+  "category": "architecture",
+  "variables": {
+    "include_auth": {
+      "type": "boolean",
+      "description": "Include Cognito authentication",
+      "default": true
+    },
+    "include_cdn": {
+      "type": "boolean",
+      "description": "Include CloudFront CDN",
+      "default": true
+    }
+  },
+  "template": "@startuml\n!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml\n\nPerson(user, \"User\", \"Application user\")\n\n{% if include_cdn %}\nContainer(cdn, \"CloudFront\", \"AWS CDN\", \"Content delivery\")\n{% endif %}\nContainer(apigw, \"API Gateway\", \"AWS\", \"REST API endpoint\")\n{% if include_auth %}\nContainer(cognito, \"Cognito\", \"AWS\", \"Authentication\")\n{% endif %}\nContainer(lambda_api, \"API Lambda\", \"Python\", \"Business logic\")\nContainer(lambda_worker, \"Worker Lambda\", \"Python\", \"Background tasks\")\nContainerDb(dynamodb, \"DynamoDB\", \"AWS\", \"NoSQL data store\")\nContainer(sqs, \"SQS Queue\", \"AWS\", \"Message queue\")\nContainer(s3, \"S3 Bucket\", \"AWS\", \"File storage\")\n\nRel(user, {% if include_cdn %}cdn{% else %}apigw{% endif %}, \"Uses\", \"HTTPS\")\n{% if include_cdn %}\nRel(cdn, apigw, \"Forwards\", \"HTTPS\")\n{% endif %}\n{% if include_auth %}\nRel(apigw, cognito, \"Authenticates\", \"OAuth2\")\n{% endif %}\nRel(apigw, lambda_api, \"Invokes\")\nRel(lambda_api, dynamodb, \"Reads/Writes\")\nRel(lambda_api, sqs, \"Enqueues\")\nRel(lambda_api, s3, \"Stores files\")\nRel(sqs, lambda_worker, \"Triggers\")\nRel(lambda_worker, dynamodb, \"Updates\")\n\n@enduml"
+}

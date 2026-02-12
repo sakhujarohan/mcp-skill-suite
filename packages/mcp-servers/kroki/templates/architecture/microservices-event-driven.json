@@ -1,0 +1,24 @@
+{
+  "name": "microservices-event-driven",
+  "description": "Event-driven microservices architecture with event bus and CQRS",
+  "diagram_type": "c4plantuml",
+  "category": "architecture",
+  "variables": {
+    "event_bus": {
+      "type": "string",
+      "description": "Event bus technology",
+      "default": "Apache Kafka"
+    },
+    "read_db": {
+      "type": "string",
+      "description": "Read-optimized database",
+      "default": "Elasticsearch"
+    },
+    "write_db": {
+      "type": "string",
+      "description": "Write-optimized database",
+      "default": "PostgreSQL"
+    }
+  },
+  "template": "@startuml\n!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml\n\nPerson(user, \"User\", \"Application user\")\n\nContainer(api, \"API Gateway\", \"Kong/Nginx\", \"Routes requests\")\nContainer(cmd_svc, \"Command Service\", \"Python\", \"Handles writes\")\nContainer(query_svc, \"Query Service\", \"Python\", \"Handles reads\")\nContainer(event_bus, \"Event Bus\", \"{{ event_bus }}\", \"Event streaming\")\nContainer(projector, \"Event Projector\", \"Python\", \"Builds read models\")\n\nContainerDb(write_db, \"Write Store\", \"{{ write_db }}\", \"Event store\")\nContainerDb(read_db, \"Read Store\", \"{{ read_db }}\", \"Optimized views\")\n\nRel(user, api, \"Uses\", \"HTTPS\")\nRel(api, cmd_svc, \"Commands\", \"HTTP\")\nRel(api, query_svc, \"Queries\", \"HTTP\")\nRel(cmd_svc, write_db, \"Writes\", \"SQL\")\nRel(cmd_svc, event_bus, \"Publishes events\")\nRel(event_bus, projector, \"Consumes events\")\nRel(projector, read_db, \"Updates views\")\nRel(query_svc, read_db, \"Reads\", \"REST\")\n\n@enduml"
+}

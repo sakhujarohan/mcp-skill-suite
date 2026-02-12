@@ -1,0 +1,37 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install linting tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install black ruff mypy
+          pip install -e "packages/mcp-servers/kroki[dev]"
+
+      - name: Check formatting with Black
+        run: |
+          black --check packages/mcp-servers/kroki/src/ packages/mcp-servers/kroki/tests/
+
+      - name: Lint with Ruff
+        run: |
+          ruff check packages/mcp-servers/kroki/src/ packages/mcp-servers/kroki/tests/
+
+      - name: Type check with mypy
+        run: |
+          mypy packages/mcp-servers/kroki/src/kroki_mcp/

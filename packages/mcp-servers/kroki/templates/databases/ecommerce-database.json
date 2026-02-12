@@ -1,0 +1,19 @@
+{
+  "name": "ecommerce-database",
+  "description": "E-commerce database schema with products, orders, customers, and payments",
+  "diagram_type": "erd",
+  "category": "databases",
+  "variables": {
+    "include_reviews": {
+      "type": "boolean",
+      "description": "Include product reviews table",
+      "default": true
+    },
+    "include_wishlists": {
+      "type": "boolean",
+      "description": "Include wishlist functionality",
+      "default": false
+    }
+  },
+  "template": "[Customer]\n*id\nusername\nemail\npassword_hash\ncreated_at\n\n[Product]\n*id\nname\ndescription\nprice\nstock_quantity\ncategory\n\n[Order]\n*id\n+customer_id\ntotal_amount\nstatus\ncreated_at\n\n[OrderItem]\n*id\n+order_id\n+product_id\nquantity\nprice\n\n[Payment]\n*id\n+order_id\namount\nmethod\nstatus\ntransaction_id\n{% if include_reviews %}\n\n[Review]\n*id\n+product_id\n+customer_id\nrating\ncomment\ncreated_at\n{% endif %}\n{% if include_wishlists %}\n\n[Wishlist]\n*id\n+customer_id\n+product_id\nadded_at\n{% endif %}\n\nCustomer 1--* Order\nOrder 1--* OrderItem\nProduct 1--* OrderItem\nOrder 1--1 Payment\n{% if include_reviews %}\nProduct 1--* Review\nCustomer 1--* Review\n{% endif %}\n{% if include_wishlists %}\nCustomer 1--* Wishlist\nProduct 1--* Wishlist\n{% endif %}"
+}

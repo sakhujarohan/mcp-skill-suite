@@ -1,0 +1,19 @@
+{
+  "name": "design-pattern-observer",
+  "description": "Observer design pattern class diagram with event-based notification",
+  "diagram_type": "plantuml",
+  "category": "patterns",
+  "variables": {
+    "subject_name": {
+      "type": "string",
+      "description": "Name of the observable subject",
+      "default": "EventEmitter"
+    },
+    "observers": {
+      "type": "array",
+      "description": "Observer implementation names",
+      "default": ["Logger", "MetricsCollector", "AlertManager"]
+    }
+  },
+  "template": "@startuml\nskinparam classAttributeIconSize 0\n\ninterface Observer {\n    + update(event: str, data: dict): void\n}\n\nclass {{ subject_name }} {\n    - _observers: List[Observer]\n    --\n    + subscribe(observer: Observer): void\n    + unsubscribe(observer: Observer): void\n    + notify(event: str, data: dict): void\n    + emit(event: str, data: dict): void\n}\n\n{% for obs in observers %}\nclass {{ obs }} implements Observer {\n    + update(event: str, data: dict): void\n}\n{% endfor %}\n\n{{ subject_name }} o--> \"*\" Observer : observers\n\nnote right of {{ subject_name }}::notify\n    for observer in self._observers:\n        observer.update(event, data)\nend note\n\nnote bottom of {{ subject_name }}\n    # Usage:\n    emitter = {{ subject_name }}()\n{% for obs in observers %}\n    emitter.subscribe({{ obs }}())\n{% endfor %}\n    emitter.emit(\"user.created\", {...})\nend note\n@enduml"
+}

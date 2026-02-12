@@ -1,0 +1,29 @@
+{
+  "name": "three-tier-web",
+  "description": "Classic three-tier web application architecture",
+  "diagram_type": "c4plantuml",
+  "category": "architecture",
+  "variables": {
+    "frontend": {
+      "type": "string",
+      "description": "Frontend framework",
+      "default": "React"
+    },
+    "backend": {
+      "type": "string",
+      "description": "Backend framework",
+      "default": "Django"
+    },
+    "database": {
+      "type": "string",
+      "description": "Database system",
+      "default": "PostgreSQL"
+    },
+    "cache": {
+      "type": "string",
+      "description": "Caching layer",
+      "default": "Redis"
+    }
+  },
+  "template": "@startuml\n!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml\n\nPerson(user, \"User\", \"Web application user\")\n\nSystem_Boundary(app, \"Web Application\") {\n    Container(cdn, \"CDN\", \"CloudFront\", \"Static assets\")\n    Container(frontend, \"Frontend\", \"{{ frontend }}\", \"Single-page application\")\n    Container(lb, \"Load Balancer\", \"Nginx\", \"Request routing\")\n    Container(backend, \"Backend API\", \"{{ backend }}\", \"Business logic\")\n    Container(cache, \"Cache\", \"{{ cache }}\", \"Session & data cache\")\n    ContainerDb(db, \"Database\", \"{{ database }}\", \"Persistent storage\")\n}\n\nRel(user, cdn, \"Loads assets\", \"HTTPS\")\nRel(user, frontend, \"Uses\", \"HTTPS\")\nRel(frontend, lb, \"API calls\", \"REST/HTTPS\")\nRel(lb, backend, \"Routes\", \"HTTP\")\nRel(backend, cache, \"Reads/Writes\", \"TCP\")\nRel(backend, db, \"Queries\", \"SQL\")\n\n@enduml"
+}

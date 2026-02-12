@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  kroki:
+    image: yuzutech/kroki
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  kroki-mcp:
+    build:
+      context: ../..
+      dockerfile: deployment/docker/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      KROKI_ENDPOINT: http://kroki:8000
+      KROKI_TIMEOUT: "15"
+      KROKI_OUTPUT_DIR: /output
+      TEMPLATE_DIR: /app/templates
+    volumes:
+      - kroki-output:/output
+    depends_on:
+      kroki:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  kroki-output:
