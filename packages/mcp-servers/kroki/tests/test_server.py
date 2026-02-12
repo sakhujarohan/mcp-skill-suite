@@ -29,7 +29,10 @@ TEMPLATE_DIR = str(Path(__file__).parent.parent / "templates")
 # Helpers
 # ---------------------------------------------------------------------------
 
-def _mock_client(svg_content: bytes = b"<svg>ok</svg>", healthy: bool = True) -> MagicMock:
+
+def _mock_client(
+    svg_content: bytes = b"<svg>ok</svg>", healthy: bool = True
+) -> MagicMock:
     """Create a mock KrokiClient with sensible defaults."""
     client = MagicMock(spec=KrokiClient)
     client.generate.return_value = svg_content
@@ -44,6 +47,7 @@ def _mock_client(svg_content: bytes = b"<svg>ok</svg>", healthy: bool = True) ->
 def reset_server_singletons():
     """Reset the server-level singleton caches before each test."""
     import kroki_mcp.server as srv
+
     srv._client = None
     srv._validator = None
     srv._template_lib = None
@@ -63,6 +67,7 @@ def set_template_dir(monkeypatch):
 # generate_diagram
 # ===========================================================================
 
+
 class TestGenerateDiagram:
 
     @patch("kroki_mcp.server._get_client")
@@ -77,7 +82,9 @@ class TestGenerateDiagram:
         assert "<svg>test</svg>" in result
 
     @patch("kroki_mcp.server._get_client")
-    def test_validation_failure_returns_error_string(self, mock_get_client: MagicMock) -> None:
+    def test_validation_failure_returns_error_string(
+        self, mock_get_client: MagicMock
+    ) -> None:
         mock_get_client.return_value = _mock_client()
         result = generate_diagram(
             diagram_type="plantuml",
@@ -106,7 +113,9 @@ class TestGenerateDiagram:
     @patch("kroki_mcp.server._get_client")
     def test_api_error_returns_message(self, mock_get_client: MagicMock) -> None:
         mock_client = _mock_client()
-        mock_client.generate.side_effect = KrokiAPIError("Server error", status_code=500)
+        mock_client.generate.side_effect = KrokiAPIError(
+            "Server error", status_code=500
+        )
         mock_get_client.return_value = mock_client
 
         result = generate_diagram(
@@ -136,6 +145,7 @@ class TestGenerateDiagram:
 # validate_diagram
 # ===========================================================================
 
+
 class TestValidateDiagram:
 
     def test_returns_dict(self) -> None:
@@ -161,6 +171,7 @@ class TestValidateDiagram:
 # ===========================================================================
 # list_templates
 # ===========================================================================
+
 
 class TestListTemplates:
 
@@ -192,6 +203,7 @@ class TestListTemplates:
 # get_template
 # ===========================================================================
 
+
 class TestGetTemplate:
 
     def test_returns_dict_for_valid_name(self) -> None:
@@ -218,6 +230,7 @@ class TestGetTemplate:
 # ===========================================================================
 # generate_from_template
 # ===========================================================================
+
 
 class TestGenerateFromTemplate:
 
@@ -267,6 +280,7 @@ class TestGenerateFromTemplate:
 # list_diagram_types
 # ===========================================================================
 
+
 class TestListDiagramTypes:
 
     def test_returns_non_empty_list(self) -> None:
@@ -301,6 +315,7 @@ class TestListDiagramTypes:
 # ===========================================================================
 # get_server_info
 # ===========================================================================
+
 
 class TestGetServerInfo:
 

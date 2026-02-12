@@ -12,10 +12,10 @@ import requests
 
 from kroki_mcp.kroki_client import KrokiClient, KrokiAPIError
 
-
 # ===========================================================================
 # Initialization
 # ===========================================================================
+
 
 class TestKrokiClientInit:
 
@@ -60,6 +60,7 @@ class TestKrokiClientInit:
 # ===========================================================================
 # Generate
 # ===========================================================================
+
 
 class TestGenerate:
 
@@ -137,6 +138,7 @@ class TestGenerate:
 # Save Diagram
 # ===========================================================================
 
+
 class TestSaveDiagram:
 
     @patch("kroki_mcp.kroki_client.requests.post")
@@ -157,7 +159,9 @@ class TestSaveDiagram:
         assert output.read_bytes() == b"<svg>saved</svg>"
 
     @patch("kroki_mcp.kroki_client.requests.post")
-    def test_save_creates_parent_directories(self, mock_post: MagicMock, tmp_path: Path) -> None:
+    def test_save_creates_parent_directories(
+        self, mock_post: MagicMock, tmp_path: Path
+    ) -> None:
         mock_response = MagicMock()
         mock_response.content = b"<svg>nested</svg>"
         mock_response.raise_for_status = MagicMock()
@@ -176,6 +180,7 @@ class TestSaveDiagram:
 # ===========================================================================
 # Health Check
 # ===========================================================================
+
 
 class TestHealthCheck:
 
@@ -209,6 +214,7 @@ class TestHealthCheck:
 # KrokiAPIError
 # ===========================================================================
 
+
 class TestKrokiAPIError:
 
     def test_has_status_code(self) -> None:
@@ -228,6 +234,7 @@ class TestKrokiAPIError:
 # ===========================================================================
 # Supported Types / Formats
 # ===========================================================================
+
 
 class TestSupportedConstants:
 

@@ -61,10 +61,8 @@ class KrokiClient:
             endpoint: Kroki server URL (defaults to env var or public instance).
             timeout: Request timeout in seconds.
         """
-        self.endpoint = (
-            endpoint
-            or os.getenv("KROKI_ENDPOINT", "https://kroki.io")
-        ).rstrip("/")
+        endpoint_url = endpoint or os.getenv("KROKI_ENDPOINT") or "https://kroki.io"
+        self.endpoint = endpoint_url.rstrip("/")
         self.timeout = int(os.getenv("KROKI_TIMEOUT", str(timeout)))
 
     def generate(

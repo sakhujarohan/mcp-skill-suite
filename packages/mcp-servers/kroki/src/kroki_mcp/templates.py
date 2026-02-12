@@ -77,9 +77,7 @@ class TemplateLibrary:
 
         return templates
 
-    def list_templates(
-        self, category: Optional[str] = None
-    ) -> List[TemplateInfo]:
+    def list_templates(self, category: Optional[str] = None) -> List[TemplateInfo]:
         """List available templates.
 
         Args:
@@ -159,9 +157,7 @@ class TemplateLibrary:
         """
         result: List[Dict[str, object]] = []
         for cat in self.CATEGORIES:
-            count = sum(
-                1 for t in self.templates.values() if t.category == cat
-            )
+            count = sum(1 for t in self.templates.values() if t.category == cat)
             if count > 0:
                 result.append({"name": cat, "template_count": count})
         return result

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from kroki_mcp.validator import DiagramValidator, ValidationResult
+from kroki_mcp.validator import DiagramValidator
 
 FIXTURES = Path(__file__).parent / "fixtures"
 VALID = FIXTURES / "valid_diagrams"
@@ -24,6 +24,7 @@ def validator() -> DiagramValidator:
 # Helper
 # ---------------------------------------------------------------------------
 
+
 def _read(path: Path) -> str:
     return path.read_text()
 
@@ -31,6 +32,7 @@ def _read(path: Path) -> str:
 # ===========================================================================
 # PlantUML Validator
 # ===========================================================================
+
 
 class TestPlantUMLValidator:
 
@@ -74,9 +76,11 @@ class TestPlantUMLValidator:
         assert result.valid is False
         assert any("brace" in e.message.lower() for e in result.errors)
 
-    def test_c4plantuml_uses_plantuml_validator(self, validator: DiagramValidator) -> None:
+    def test_c4plantuml_uses_plantuml_validator(
+        self, validator: DiagramValidator
+    ) -> None:
         """c4plantuml should route to the PlantUML validator."""
-        source = "@startuml\nPerson(user, \"User\")\n@enduml"
+        source = '@startuml\nPerson(user, "User")\n@enduml'
         result = validator.validate("c4plantuml", source)
         assert result.valid is True
 
@@ -84,6 +88,7 @@ class TestPlantUMLValidator:
 # ===========================================================================
 # Mermaid Validator
 # ===========================================================================
+
 
 class TestMermaidValidator:
 
@@ -123,6 +128,7 @@ class TestMermaidValidator:
 # ERD Validator
 # ===========================================================================
 
+
 class TestERDValidator:
 
     def test_valid_erd(self, validator: DiagramValidator) -> None:
@@ -156,6 +162,7 @@ class TestERDValidator:
 # GraphViz Validator
 # ===========================================================================
 
+
 class TestGraphVizValidator:
 
     def test_valid_digraph(self, validator: DiagramValidator) -> None:
@@ -168,8 +175,10 @@ class TestGraphVizValidator:
         source = "{\n    A -> B\n}"
         result = validator.validate("graphviz", source)
         assert result.valid is False
-        assert any("graph type" in e.message.lower() or "digraph" in e.message.lower()
-                    for e in result.errors)
+        assert any(
+            "graph type" in e.message.lower() or "digraph" in e.message.lower()
+            for e in result.errors
+        )
 
     def test_unbalanced_braces(self, validator: DiagramValidator) -> None:
         source = _read(INVALID / "graphviz_unbalanced.dot")
@@ -195,6 +204,7 @@ class TestGraphVizValidator:
 # Generic Validator (fallback)
 # ===========================================================================
 
+
 class TestGenericValidator:
 
     def test_valid_content(self, validator: DiagramValidator) -> None:
@@ -217,6 +227,7 @@ class TestGenericValidator:
 # ===========================================================================
 # ValidationResult shape
 # ===========================================================================
+
 
 class TestValidationResult:
 

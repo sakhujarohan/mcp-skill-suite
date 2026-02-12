@@ -74,9 +74,10 @@ def generate_diagram(
             suggestion_msgs = [f"  - {s}" for s in result.suggestions]
             return (
                 f"Validation failed for {diagram_type} diagram:\n"
-                f"\nErrors:\n" + "\n".join(error_msgs)
+                f"\nErrors:\n"
+                + "\n".join(error_msgs)
                 + (
-                    f"\n\nSuggestions:\n" + "\n".join(suggestion_msgs)
+                    "\n\nSuggestions:\n" + "\n".join(suggestion_msgs)
                     if suggestion_msgs
                     else ""
                 )
@@ -188,9 +189,7 @@ def generate_from_template(
     vars_dict = variables or {}
 
     try:
-        rendered_source, diagram_type = lib.render_template(
-            template_name, **vars_dict
-        )
+        rendered_source, diagram_type = lib.render_template(template_name, **vars_dict)
     except KeyError as e:
         return f"Template error: {e}"
 

@@ -10,7 +10,6 @@ import pytest
 
 from kroki_mcp.templates import TemplateLibrary, Template, TemplateInfo
 
-
 # The templates directory relative to this test file:
 #   tests/ -> ../templates/
 TEMPLATE_DIR = Path(__file__).parent.parent / "templates"
@@ -25,6 +24,7 @@ def lib() -> TemplateLibrary:
 # ===========================================================================
 # Loading
 # ===========================================================================
+
 
 class TestTemplateLoading:
 
@@ -52,6 +52,7 @@ class TestTemplateLoading:
 # ===========================================================================
 # list_templates
 # ===========================================================================
+
 
 class TestListTemplates:
 
@@ -111,6 +112,7 @@ class TestListTemplates:
 # get_template
 # ===========================================================================
 
+
 class TestGetTemplate:
 
     def test_get_existing_template(self, lib: TemplateLibrary) -> None:
@@ -148,6 +150,7 @@ class TestGetTemplate:
 # ===========================================================================
 # render_template
 # ===========================================================================
+
 
 class TestRenderTemplate:
 
@@ -194,11 +197,15 @@ class TestRenderTemplate:
         assert "CacheManager" in rendered
         assert "DatabaseConnection" not in rendered
 
-    def test_render_missing_template_raises_key_error(self, lib: TemplateLibrary) -> None:
+    def test_render_missing_template_raises_key_error(
+        self, lib: TemplateLibrary
+    ) -> None:
         with pytest.raises(KeyError, match="not found"):
             lib.render_template("nonexistent-template")
 
-    def test_render_microservices_with_custom_services(self, lib: TemplateLibrary) -> None:
+    def test_render_microservices_with_custom_services(
+        self, lib: TemplateLibrary
+    ) -> None:
         rendered, diagram_type = lib.render_template(
             "microservices-basic",
             services=["billing", "inventory"],
@@ -213,6 +220,7 @@ class TestRenderTemplate:
 # ===========================================================================
 # get_categories
 # ===========================================================================
+
 
 class TestGetCategories:
 

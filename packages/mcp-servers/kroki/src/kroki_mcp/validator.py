@@ -122,11 +122,11 @@ class DiagramValidator:
 
         # Check for empty diagram body
         body_lines = [
-            l.strip()
-            for l in lines
-            if l.strip()
-            and not l.strip().startswith("@")
-            and not l.strip().startswith("'")
+            line.strip()
+            for line in lines
+            if line.strip()
+            and not line.strip().startswith("@")
+            and not line.strip().startswith("'")
         ]
         if not body_lines:
             warnings.append(
@@ -207,9 +207,9 @@ class DiagramValidator:
 
         # Check for empty diagram
         content_lines = [
-            l.strip()
-            for l in lines[1:]
-            if l.strip() and not l.strip().startswith("%%")
+            line.strip()
+            for line in lines[1:]
+            if line.strip() and not line.strip().startswith("%%")
         ]
         if not content_lines:
             warnings.append(
@@ -314,7 +314,11 @@ class DiagramValidator:
         first_meaningful = ""
         for line in lines:
             stripped = line.strip()
-            if stripped and not stripped.startswith("//") and not stripped.startswith("#"):
+            if (
+                stripped
+                and not stripped.startswith("//")
+                and not stripped.startswith("#")
+            ):
                 first_meaningful = stripped
                 break
 
